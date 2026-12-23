@@ -406,6 +406,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="sr-only" id="sr" aria-live="polite" role="status"></div>
 
+<script src="cards.js"></script>
 <script>
 /* ===================================================================
    UTILIDADES
@@ -592,129 +593,6 @@ S('csv_paste','Enganxa aquí el CSV…','Pega aquí el CSV…','Paste the CSV he
 S('csv_done','Importades {n} cartes ✓','Importadas {n} cartas ✓','Imported {n} cards ✓');
 S('csv_err','No s’ha pogut importar res.','No se ha podido importar nada.','Nothing could be imported.');
 
-/* ===================================================================
-   MAZO BASE por nivel MCER (0=A1 … 5=C2)
-   Vocabulario: V(nivel, fr, género, ca, es, en, [ejemplo fr, ca, es, en])
-   Verbos:      B(nivel, fr, infinitivo, tiempo, ca, es, en, [ejemplo…])
-   Frases:      P(nivel, fr, ca, es, en, nota)
-   En los ejemplos la palabra objetivo va entre [corchetes] (para el modo "completa").
-   =================================================================== */
-const LEVELS = ['A1','A2','B1','B2','C1','C2'];
-const CATS = ['vocab','verb','phrase'];
-const BASE = [];
-const exo = a => a ? {f:a[0], t:{ca:a[1], es:a[2], en:a[3]}} : null;
-const V = (l,fr,g,ca,es,en,ex) => BASE.push({lvl:l, cat:'vocab', fr, g, t:{ca,es,en}, ex:exo(ex)});
-const B = (l,fr,inf,tn,ca,es,en,ex) => BASE.push({lvl:l, cat:'verb', fr, inf, tn, t:{ca,es,en}, ex:exo(ex)});
-const P = (l,fr,ca,es,en,n) => BASE.push({lvl:l, cat:'phrase', fr, t:{ca,es,en}, n, ex:null});
-const N = (ca,es,en) => ({ca,es,en});
-const IDIOM = N('Expressió idiomàtica','Expresión idiomática','Idiom');
-
-// ---- A1
-V(0,'le chat','m','el gat','el gato','the cat',["Le [chat] dort sur le canapé.","El gat dorm al sofà.","El gato duerme en el sofá.","The cat sleeps on the sofa."]);
-V(0,'la maison','f','la casa','la casa','the house',["Ma [maison] est près de la gare.","La meva casa és a prop de l'estació.","Mi casa está cerca de la estación.","My house is near the station."]);
-V(0,'le pain','m','el pa','el pan','the bread',["Je mange du [pain] au petit-déjeuner.","Menjo pa a l'esmorzar.","Como pan en el desayuno.","I eat bread at breakfast."]);
-V(0,"l'eau",'f',"l'aigua",'el agua','the water',["Je bois de l'[eau] avec le repas.","Bec aigua amb el menjar.","Bebo agua con la comida.","I drink water with my meal."]);
-V(0,'le livre','m','el llibre','el libro','the book',["Ce [livre] est très intéressant.","Aquest llibre és molt interessant.","Este libro es muy interesante.","This book is very interesting."]);
-V(0,'la nuit','f','la nit','la noche','the night',["La [nuit], il fait froid.","De nit fa fred.","De noche hace frío.","At night it is cold."]);
-V(0,'le jour','m','el dia','el día','the day',["Quel [jour] sommes-nous ?","Quin dia és avui?","¿Qué día es hoy?","What day is it?"]);
-B(0,'je suis','être','pres','sóc','soy','I am',["Aujourd'hui, je [suis] fatigué.","Avui estic cansat.","Hoy estoy cansado.","Today I am tired."]);
-B(0,'tu as','avoir','pres','tens','tienes','you have',["Tu [as] une sœur ?","Tens una germana?","¿Tienes una hermana?","Do you have a sister?"]);
-B(0,'il va','aller','pres','ell va','él va','he goes',["Il [va] à l'école à pied.","Va a l'escola a peu.","Va a la escuela a pie.","He walks to school."]);
-B(0,'nous parlons','parler','pres','parlem','hablamos','we speak',["Nous [parlons] français en classe.","Parlem francès a classe.","Hablamos francés en clase.","We speak French in class."]);
-B(0,'je finis','finir','pres','acabo','termino','I finish',["Je [finis] mon travail à six heures.","Acabo la feina a les sis.","Termino mi trabajo a las seis.","I finish my work at six."]);
-P(0,'ça va ?','com va?','¿qué tal?','how are you?',N('Salutació','Saludo','Greeting'));
-P(0,"s'il te plaît",'si us plau','por favor','please',N('Informal (tu)','Informal (tú)','Informal (tu)'));
-P(0,'merci beaucoup','moltes gràcies','muchas gracias','thank you very much',N('Agrair','Agradecer','Thanking'));
-P(0,"à tout à l'heure",'fins ara','hasta luego','see you later',N('Comiat, en unes hores','Despedida, en unas horas','Farewell, within hours'));
-
-// ---- A2
-V(1,'la fenêtre','f','la finestra','la ventana','the window',["Ouvre la [fenêtre], s'il te plaît.","Obre la finestra, si us plau.","Abre la ventana, por favor.","Open the window, please."]);
-V(1,'la clé','f','la clau','la llave','the key',["J'ai perdu ma [clé].","He perdut la meva clau.","He perdido mi llave.","I lost my key."]);
-V(1,'le ciel','m','el cel','el cielo','the sky',["Le [ciel] est bleu aujourd'hui.","El cel és blau avui.","El cielo está azul hoy.","The sky is blue today."]);
-V(1,'le travail','m','la feina','el trabajo','the work / job',["Mon [travail] commence à huit heures.","La meva feina comença a les vuit.","Mi trabajo empieza a las ocho.","My work starts at eight."]);
-V(1,'la gare','f',"l'estació de tren",'la estación de tren','the train station',["La [gare] est à dix minutes.","L'estació és a deu minuts.","La estación está a diez minutos.","The station is ten minutes away."]);
-V(1,'le marché','m','el mercat','el mercado','the market',["Je fais mes courses au [marché].","Faig la compra al mercat.","Hago la compra en el mercado.","I do my shopping at the market."]);
-V(1,'la semaine','f','la setmana','la semana','the week',["Je travaille toute la [semaine].","Treballo tota la setmana.","Trabajo toda la semana.","I work all week."]);
-B(1,'vous faites','faire','pres','feu (vosaltres)','hacéis','you (pl.) do / make',["Qu'est-ce que vous [faites] ce soir ?","Què feu aquest vespre?","¿Qué hacéis esta noche?","What are you doing tonight?"]);
-B(1,'ils peuvent','pouvoir','pres','ells poden','ellos pueden','they can',["Ils [peuvent] venir demain.","Poden venir demà.","Pueden venir mañana.","They can come tomorrow."]);
-B(1,'elle veut','vouloir','pres','ella vol','ella quiere','she wants',["Elle [veut] un café.","Vol un cafè.","Quiere un café.","She wants a coffee."]);
-B(1,'nous prenons','prendre','pres','prenem','tomamos','we take',["Nous [prenons] le train à midi.","Agafem el tren al migdia.","Cogemos el tren a mediodía.","We take the train at noon."]);
-B(1,"j'ai mangé",'manger','pc','he menjat','he comido','I ate / I have eaten',["Hier, j'[ai mangé] au restaurant.","Ahir vaig menjar al restaurant.","Ayer comí en el restaurante.","Yesterday I ate at the restaurant."]);
-P(1,'ça marche',"d'acord / vinga",'vale / de acuerdo','that works / okay',N('Acord informal','Acuerdo informal','Informal agreement'));
-P(1,'ça ne fait rien','no fa res','no pasa nada',"it doesn't matter",N('Per treure importància','Para quitar importancia','Reassurance'));
-P(1,"qu'est-ce que c'est ?",'què és això?','¿qué es esto?','what is this?',N('Pregunta habitual','Pregunta habitual','Common question'));
-P(1,'je voudrais un café','voldria un cafè','querría un café',"I'd like a coffee",N('Condicional de cortesia','Condicional de cortesía','Polite conditional'));
-P(1,'quoi de neuf ?','què hi ha de nou?','¿qué hay de nuevo?',"what's new?",N('Salutació informal','Saludo informal','Casual greeting'));
-
-// ---- B1
-V(2,'le mensonge','m','la mentida','la mentira','the lie',["Je déteste le [mensonge].","Detesto la mentida.","Detesto la mentira.","I hate lying."]);
-V(2,'le souvenir','m','el record','el recuerdo','the memory',["Ce voyage reste un beau [souvenir].","Aquell viatge continua sent un bon record.","Ese viaje sigue siendo un buen recuerdo.","That trip remains a fond memory."]);
-V(2,'la réunion','f','la reunió','la reunión','the meeting',["La [réunion] a lieu à dix heures.","La reunió és a les deu.","La reunión es a las diez.","The meeting is at ten o'clock."]);
-V(2,'le chômage','m',"l'atur",'el paro','unemployment',["Le [chômage] augmente dans la région.","L'atur augmenta a la regió.","El paro aumenta en la región.","Unemployment is rising in the region."]);
-V(2,'la santé','f','la salut','la salud','health',["La [santé] est plus importante que l'argent.","La salut és més important que els diners.","La salud es más importante que el dinero.","Health is more important than money."]);
-V(2,"l'avenir",'m','el futur','el futuro','the future',["Je pense souvent à l'[avenir].","Penso sovint en el futur.","Pienso a menudo en el futuro.","I often think about the future."]);
-B(2,'il faut','falloir','pres','cal','hace falta','it is necessary',["Il [faut] partir avant la nuit.","Cal marxar abans que es faci de nit.","Hay que irse antes de que anochezca.","We must leave before nightfall."]);
-B(2,'je devrais','devoir','cond','hauria de','debería','I should',["Je [devrais] dormir davantage.","Hauria de dormir més.","Debería dormir más.","I should sleep more."]);
-B(2,'nous étions','être','imp','érem','éramos','we were',["Quand nous [étions] petits, nous jouions dehors.","Quan érem petits, jugàvem al carrer.","Cuando éramos pequeños, jugábamos fuera.","When we were little, we played outside."]);
-B(2,'ils sont partis','partir','pc','han marxat','se han ido','they have left',["Ils [sont partis] sans rien dire.","Han marxat sense dir res.","Se han ido sin decir nada.","They left without saying anything."]);
-P(2,"je n'en sais rien",'no en tinc ni idea','no tengo ni idea','I have no idea',N('Incertesa emfàtica','Incertidumbre enfática','Emphatic uncertainty'));
-P(2,'il faut que je parte','he de marxar','tengo que irme','I have to leave',N('Porta subjuntiu','Lleva subjuntivo','Uses subjunctive'));
-P(2,'ça dépend','depèn','depende','it depends',N('Resposta habitual','Respuesta habitual','Common answer'));
-P(2,'avoir du mal à','costar (fer alguna cosa)','costar (hacer algo)','to struggle to',N("Seguit d'infinitiu",'Seguido de infinitivo','Followed by infinitive'));
-
-// ---- B2
-V(3,'la grève','f','la vaga','la huelga','the strike',["La [grève] des trains dure depuis lundi.","La vaga de trens dura des de dilluns.","La huelga de trenes dura desde el lunes.","The train strike has lasted since Monday."]);
-V(3,'le malentendu','m','el malentès','el malentendido','the misunderstanding',["C'est un simple [malentendu].","És només un malentès.","Es un simple malentendido.","It's just a misunderstanding."]);
-V(3,'la croissance','f','el creixement','el crecimiento','growth',["La [croissance] économique ralentit.","El creixement econòmic alenteix.","El crecimiento económico se ralentiza.","Economic growth is slowing."]);
-V(3,"l'outil",'m',"l'eina",'la herramienta','the tool',["Ce logiciel est un [outil] très utile.","Aquest programa és una eina molt útil.","Este programa es una herramienta muy útil.","This software is a very useful tool."]);
-V(3,"l'enjeu",'m','el que està en joc','lo que está en juego','the stake',["L'[enjeu] de ce débat est énorme.","El que hi ha en joc en aquest debat és enorme.","Lo que está en juego en este debate es enorme.","The stakes of this debate are huge."]);
-V(3,'le bouleversement','m','el trasbals','la conmoción','the upheaval',["Cette crise a causé un grand [bouleversement].","Aquesta crisi ha provocat un gran trasbals.","Esta crisis ha causado una gran conmoción.","This crisis caused a major upheaval."]);
-B(3,"qu'il soit",'être','subj','que sigui','que sea','that he be',["Il faut qu'il [soit] à l'heure.","Cal que sigui puntual.","Hace falta que sea puntual.","He must be on time."]);
-B(3,'nous aurions pu','pouvoir','condp','hauríem pogut','habríamos podido','we could have',["Nous [aurions pu] gagner.","Hauríem pogut guanyar.","Habríamos podido ganar.","We could have won."]);
-B(3,'je me suis rendu compte','se rendre compte','pc',"me n'he adonat",'me he dado cuenta','I realised',["Je [me suis rendu compte] de mon erreur.","M'he adonat del meu error.","Me he dado cuenta de mi error.","I realised my mistake."]);
-B(3,"elle s'en va","s'en aller",'pres',"ella se'n va",'ella se va',"she's leaving",["Elle [s'en va] demain matin.","Se'n va demà al matí.","Se va mañana por la mañana.","She is leaving tomorrow morning."]);
-P(3,'avoir le cafard','estar baix de moral','estar de bajón','to feel down',IDIOM);
-P(3,'poser un lapin','deixar plantat algú','dar plantón','to stand someone up',IDIOM);
-P(3,'en avoir marre','estar-ne fart','estar harto','to be fed up',N('Col·loquial','Coloquial','Colloquial'));
-P(3,'quand même','tot i així','aun así','still / anyway',N('Connector molt freqüent','Conector muy frecuente','Very common connector'));
-
-// ---- C1
-V(4,"l'épanouissement",'m','la realització personal','la realización personal','fulfilment',["Le travail contribue à son [épanouissement].","La feina contribueix a la seva realització personal.","El trabajo contribuye a su realización personal.","Work contributes to their fulfilment."]);
-V(4,'la démarche','f','el procediment','el trámite','the procedure / approach',["Cette [démarche] demande beaucoup de patience.","Aquest procediment exigeix molta paciència.","Este trámite exige mucha paciencia.","This procedure takes a lot of patience."]);
-V(4,'le désarroi','m','el desconcert','el desconcierto','distress / confusion',["Il était en plein [désarroi].","Estava totalment desconcertat.","Estaba completamente desconcertado.","He was in complete distress."]);
-V(4,'la mise en œuvre','f','la posada en pràctica','la puesta en práctica','the implementation',["La [mise en œuvre] du projet commence en mars.","La posada en pràctica del projecte comença al març.","La puesta en práctica del proyecto empieza en marzo.","The implementation of the project begins in March."]);
-V(4,"l'aléa",'m',"l'imprevist",'el imprevisto','the unforeseen risk',["Il faut tenir compte des [aléas] climatiques.","Cal tenir en compte els imprevistos climàtics.","Hay que tener en cuenta los imprevistos climáticos.","You must allow for climate-related uncertainties."]);
-V(4,'la méfiance','f','la desconfiança','la desconfianza','distrust',["Elle me regarde avec [méfiance].","Em mira amb desconfiança.","Me mira con desconfianza.","She looks at me with distrust."]);
-B(4,"bien qu'il ait",'avoir','subj','tot i que tingui','aunque tenga','although he has',["Bien qu'il [ait] raison, personne ne l'écoute.","Tot i que té raó, ningú l'escolta.","Aunque tiene razón, nadie le escucha.","Although he is right, nobody listens to him."]);
-B(4,"je m'y attendais","s'attendre à",'imp',"m'ho esperava",'me lo esperaba','I expected it',["Je m'y [attendais] depuis longtemps.","Ho esperava des de feia temps.","Lo esperaba desde hacía tiempo.","I had been expecting it for a long time."]);
-B(4,'ils auront fini','finir','futant','hauran acabat','habrán terminado','they will have finished',["Ils [auront fini] avant midi.","Hauran acabat abans del migdia.","Habrán terminado antes del mediodía.","They will have finished before noon."]);
-B(4,'il aurait fallu','falloir','condp','hauria calgut','habría hecho falta','it would have been necessary',["Il [aurait fallu] y penser plus tôt.","Hauria calgut pensar-hi abans.","Habría hecho falta pensarlo antes.","We should have thought of it sooner."]);
-P(4,"à moins qu'il ne pleuve",'tret que plogui','a menos que llueva','unless it rains',N('Ne expletiu + subjuntiu','Ne expletivo + subjuntivo','Expletive ne + subjunctive'));
-P(4,'tant bien que mal','com es pot','mal que bien','somehow or other',IDIOM);
-P(4,"il n'empêche que",'això no treu que','no quita que','nevertheless',N('Registre formal','Registro formal','Formal register'));
-P(4,'faire la part des choses','relativitzar','relativizar','to keep things in perspective',IDIOM);
-
-// ---- C2
-V(5,"l'atermoiement",'m','la dilació','la dilación','procrastination',["Après des mois d'[atermoiements], il a décidé.","Després de mesos de dilacions, va decidir.","Tras meses de dilaciones, decidió.","After months of dithering, he decided."]);
-V(5,'la gageure','f','el repte arriscat','el desafío','a gamble / challenge',["Finir à temps relève de la [gageure].","Acabar a temps és un repte gairebé impossible.","Terminar a tiempo es casi una proeza.","Finishing on time is a real challenge."]);
-V(5,"l'acabit",'m','la mena','la calaña','the ilk',["Je me méfie des gens de cet [acabit].","Desconfio de la gent d'aquesta mena.","Desconfío de la gente de esa calaña.","I distrust people of that ilk."]);
-V(5,'le truchement','m','la mediació','la mediación','the intermediary',["Il a parlé par le [truchement] d'un interprète.","Va parlar per mitjà d'un intèrpret.","Habló por medio de un intérprete.","He spoke through an interpreter."]);
-V(5,'la verve','f','la facúndia','la elocuencia','verve',["Il raconte avec beaucoup de [verve].","Ho explica amb molta facúndia.","Lo cuenta con mucha elocuencia.","He tells it with great verve."]);
-V(5,'la désinvolture','f','la desimboltura','el descaro','offhandedness',["Elle a répondu avec [désinvolture].","Va respondre amb desimboltura.","Respondió con descaro.","She answered with nonchalance."]);
-B(5,'il eût fallu','falloir','subjpqp','hauria calgut (literari)','habría hecho falta (literario)','it would have been needed (literary)',["Il [eût fallu] agir plus vite.","Hauria calgut actuar més de pressa.","Habría hecho falta actuar más rápido.","One would have needed to act faster."]);
-B(5,'que je susse','savoir','subjimp','que sabés','que supiera','that I knew',["Il voulait que je [susse] la vérité.","Volia que sabés la veritat.","Quería que supiera la verdad.","He wanted me to know the truth."]);
-B(5,'nous vînmes','venir','ps','vinguérem','vinimos','we came',["Ce soir-là, nous [vînmes] tous ensemble.","Aquell vespre vam venir tots junts.","Aquella noche vinimos todos juntos.","That evening we all came together."]);
-B(5,'ils se fussent tus','se taire','subjpqp',"s'haguessin callat",'se hubieran callado','they would have kept quiet',["S'ils avaient su, ils [se fussent tus].","Si ho haguessin sabut, s'haguessin callat.","De haberlo sabido, se habrían callado.","Had they known, they would have kept quiet."]);
-P(5,'avoir maille à partir avec','tenir topades amb','tener un rifirrafe con','to have a run-in with',IDIOM);
-P(5,'se mettre martel en tête','amoïnar-se molt','comerse la cabeza','to fret',IDIOM);
-P(5,'battre la campagne','divagar','divagar','to ramble',IDIOM);
-P(5,"à l'avenant",'en consonància','en consonancia','in keeping',N('Registre culte','Registro culto','Formal register'));
-
-/* ===================================================================
-   CONJUGACIÓN (tablas generadas a partir de pocos datos por verbo)
-   p = presente · pp = participio · aux = auxiliar · fs = raíz de futuro
-   is = raíz de imperfecto (isN = raíz para nous/vous si es distinta)
-   =================================================================== */
 const PRON = ['je','tu','il/elle','nous','vous','ils/elles'];
 const AUX = {avoir:['ai','as','a','avons','avez','ont'], être:['suis','es','est','sommes','êtes','sont']};
 const END_IMP = ['ais','ais','ait','ions','iez','aient'];
@@ -800,8 +678,8 @@ const pickL = o => o ? (o[state.lang] || o.es || o.en || o.ca || Object.values(o
 const tr = c => pickL(c.t);
 function noteFor(c){
   if (c.custom) return c.n ? pickL(c.n) : '';
-  if (c.cat === 'vocab') return t(c.g === 'm' ? 'nounM' : 'nounF');
-  if (c.cat === 'verb') return `${c.inf} · ${t('tn_' + c.tn)}`;
+  if (c.cat === 'vocab') return c.g ? t(c.g === 'm' ? 'nounM' : 'nounF') : '';
+  if (c.cat === 'verb') return c.tn ? `${c.inf} · ${t('tn_' + c.tn)}` : t('cat_verb');
   return pickL(c.n);
 }
 const rec = c => state.cards[c.fr] || {b:0, due:0, n:0, w:0};

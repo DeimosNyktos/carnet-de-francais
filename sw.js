@@ -1,7 +1,7 @@
 // Service worker: permite instalar la app y usarla sin conexión.
 // Sube el número de versión cuando cambies archivos para forzar la actualización de la caché.
 const CACHE = 'carnet-fr-v3';
-const ASSETS = ['./', './index.html','./manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./', './index.html', './cards.js','./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 // Los audios no se precargan: se guardan la primera vez que se reproducen.
 self.addEventListener('install', e => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const isPage = req.mode === 'navigate' || url.pathname.endsWith('.html');
+  const isPage = req.mode === 'navigate' || /\.(html|js)$/.test(url.pathname);
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
 
   if (url.origin === location.origin && url.pathname.includes('/audio/')) {
@@ -38,7 +38,7 @@ self.addEventListener('fetch', e => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));
         return res;
-      }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+      }).catch(() => caches.match(req, {ignoreSearch:true}).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
     );
   } else if (url.origin === location.origin || isFont) {
     // caché primero; si no está, se descarga y se guarda
