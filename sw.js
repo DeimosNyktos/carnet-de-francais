@@ -1,6 +1,7 @@
 // Service worker: permite instalar la app y usarla sin conexión.
 // Sube el número de versión cuando cambies archivos para forzar la actualización de la caché.
-const CACHE = 'carnet-fr-v3';
+const CACHE = 'carnet-fr-v4';
+const AUDIO = 'carnet-audio';   // sin versión: cada archivo se llama como el hash de su texto
 const ASSETS = ['./', './index.html', './cards.js','./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 // Los audios no se precargan: se guardan la primera vez que se reproducen.
@@ -11,7 +12,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== AUDIO).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -27,7 +28,7 @@ self.addEventListener('fetch', e => {
     // El navegador pide audio por trozos (206) y eso no se puede guardar: se pide el archivo entero.
     e.respondWith(
       caches.match(url.href).then(hit => hit || fetch(url.href).then(res => {
-        if (res.status === 200) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(url.href, copy)); }
+        if (res.status === 200) { const copy = res.clone(); caches.open(AUDIO).then(c => c.put(url.href, copy)); }
         return res;
       }))
     );

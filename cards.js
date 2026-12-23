@@ -139,7 +139,7 @@ V(0,"que","","que","que","that",["Je pense [que] c'est vrai.","Penso que és ver
 V(0,"on","","hom, nosaltres (col·loquial)","se, nosotros (coloquial)","one, we (informal)",["[On] mange à midi.","Mengem al migdia.","Comemos a mediodía.","We eat at noon."]);
 V(0,"ce","","aquest","este","this",["[Ce] film est long.","Aquesta pel·lícula és llarga.","Esta película es larga.","This film is long."]);
 V(0,"pour","","per a","para","for",["C'est un cadeau [pour] toi.","És un regal per a tu.","Es un regalo para ti.","It is a present for you."]);
-V(0,"dans","","dins","dentro de","inside",["Les clés sont [dans] le sac.","Les claus són dins la bossa.","Las llaves están dentro del bolso.","The keys are in the bag."]);
+V(0,"dans","","en, dins","en, dentro de","in, inside",["Les clés sont [dans] le sac.","Les claus són dins la bossa.","Las llaves están dentro del bolso.","The keys are in the bag."]);
 V(0,"elle","","ella","ella","she",["[Elle] chante bien.","Ella canta bé.","Ella canta bien.","She sings well."]);
 V(0,"ça","","això","eso","that (thing)",["Donne-moi [ça].","Dona'm això.","Dame eso.","Give me that."]);
 B(0,"dire","dire",null,"dir","decir","to say",["Je veux [dire] la vérité.","Vull dir la veritat.","Quiero decir la verdad.","I want to tell the truth."]);
@@ -187,7 +187,7 @@ V(0,"autre","","altre","otro","other",["Tu as un [autre] stylo ?","Tens un altre
 V(0,"ces","","aquests","estos","these",["[Ces] fleurs sont belles.","Aquestes flors són boniques.","Estas flores son bonitas.","These flowers are beautiful."]);
 V(0,"aussi","","també","también","also",["Moi [aussi], j'ai faim.","Jo també tinc gana.","Yo también tengo hambre.","I am hungry too."]);
 V(0,"encore","","encara","todavía","still",["Il dort [encore].","Encara dorm.","Todavía duerme.","He is still sleeping."]);
-V(0,"un peu","m","una mica","un poco","a little",["Je parle [un peu] français.","Parlo una mica de francès.","Hablo un poco de francés.","I speak a little French."]);
+V(0,"un peu","","una mica","un poco","a little",["Je parle [un peu] français.","Parlo una mica de francès.","Hablo un poco de francés.","I speak a little French."]);
 V(0,"très","","molt (+ adjectiu)","muy","very",["Il fait [très] chaud.","Fa molta calor.","Hace mucho calor.","It is very hot."]);
 B(0,"passer","passer",null,"passar","pasar","to pass, to spend (time)",["Je vais [passer] chez toi.","Passaré per casa teva.","Pasaré por tu casa.","I will drop by your place."]);
 B(0,"croire","croire",null,"creure","creer","to believe",["Il faut me [croire].","M'has de creure.","Tienes que creerme.","You have to believe me."]);
@@ -360,7 +360,7 @@ V(1,"la chambre","f","l'habitació","la habitación","the bedroom",["Ma [chambre
 V(1,"loin","","lluny","lejos","far",["La mer est [loin] d'ici.","El mar és lluny d'aquí.","El mar está lejos de aquí.","The sea is far from here."]);
 V(1,"le pied","m","el peu","el pie","the foot",["Je vais à l'école à [pied].","Vaig a l'escola a peu.","Voy a la escuela a pie.","I walk to school."]);
 V(1,"l'année","f","l'any (durada)","el año (duración)","the year (duration)",["Bonne [année] !","Bon any!","¡Feliz año!","Happy New Year!"]);
-V(1,"gros","","gros, gras","gordo, grueso","big, fat",["Il a un [gros] chien.","Té un gos gros.","Tiene un perro gordo.","He has a big dog."]);
+V(1,"gros","","gros, gras","gordo, voluminoso","big, fat",["Il a un [gros] chien.","Té un gos gros.","Tiene un perro grande.","He has a big dog."]);
 B(1,"marcher","marcher",null,"caminar, funcionar","andar, funcionar","to walk, to work",["J'aime [marcher] dans la forêt.","M'agrada caminar pel bosc.","Me gusta andar por el bosque.","I like walking in the forest."]);
 V(1,"la maman","f","la mama","la mamá","the mum",["[Maman], où es-tu ?","Mama, on ets?","Mamá, ¿dónde estás?","Mum, where are you?"]);
 B(1,"travailler","travailler",null,"treballar","trabajar","to work",["Je vais [travailler] demain.","Demà aniré a treballar.","Mañana voy a trabajar.","I am going to work tomorrow."]);
@@ -447,7 +447,7 @@ V(2,"la façon","f","la manera","la manera","the way, the manner",["J'aime ta [f
 V(2,"la force","f","la força","la fuerza","the strength",["Il n'a plus de [force].","Ja no té força.","Ya no tiene fuerza.","He has no strength left."]);
 V(2,"le tour","m","la volta","la vuelta","the turn, the walk",["On fait un [tour] en ville ?","Fem una volta per la ciutat?","¿Damos una vuelta por la ciudad?","Shall we take a walk around town?"]);
 V(2,"combien","","quant","cuánto","how much",["[Combien] ça coûte ?","Quant costa?","¿Cuánto cuesta?","How much does it cost?"]);
-V(2,"le général","m","el general","el general","the general",["En [général], je dîne à huit heures.","En general, sopo a les vuit.","En general, ceno a las ocho.","I generally have dinner at eight."]);
+V(2,"le général","m","el general","el general","the general",["Le [général] commande l'armée.","El general comanda l'exèrcit.","El general manda el ejército.","The general commands the army."]);
 V(2,"la table","f","la taula","la mesa","the table",["Le repas est sur la [table].","El menjar és a taula.","La comida está en la mesa.","The food is on the table."]);
 V(2,"le cas","m","el cas","el caso","the case",["Prends un parapluie au [cas] où.","Agafa un paraigua per si de cas.","Coge un paraguas por si acaso.","Take an umbrella just in case."]);
 V(2,"la chance","f","la sort","la suerte","the luck",["Bonne [chance] !","Bona sort!","¡Buena suerte!","Good luck!"]);
@@ -502,7 +502,7 @@ B(2,"décider","décider",null,"decidir","decidir","to decide",["Il faut [décid
 V(2,"la sorte","f","la mena, la classe","la clase, el tipo de cosa","the sort, the kind",["C'est une [sorte] de gâteau.","És una mena de pastís.","Es una especie de pastel.","It is a kind of cake."]);
 V(2,"le plaisir","m","el plaer, el gust","el placer, el gusto","the pleasure",["Avec [plaisir].","De gust.","Con mucho gusto.","With pleasure."]);
 B(2,"prier","prier",null,"pregar","rogar, rezar","to pray, to beg",["Il va à l'église pour [prier].","Va a l'església a pregar.","Va a la iglesia a rezar.","He goes to church to pray."]);
-V(2,"dès","","des de (a partir de)","a partir de, desde ya","as soon as, from",["Je commence [dès] demain.","Començo a partir de demà.","Empiezo a partir de mañana.","I start as from tomorrow."]);
+V(2,"dès","","des de (a partir de)","a partir de, desde","as soon as, from",["Je commence [dès] demain.","Començo a partir de demà.","Empiezo a partir de mañana.","I start as from tomorrow."]);
 V(2,"d'autres","","uns altres","otros más","some other",["J'ai [d'autres] projets.","Tinc uns altres projectes.","Tengo otros planes.","I have other plans."]);
 B(2,"recevoir","recevoir",null,"rebre","recibir","to receive",["Tu vas [recevoir] un colis.","Rebràs un paquet.","Vas a recibir un paquete.","You will receive a parcel."]);
 V(2,"la cause","f","la causa","la causa","the cause",["Le vol est annulé à [cause] de la neige.","El vol s'ha anul·lat per culpa de la neu.","El vuelo se ha cancelado a causa de la nieve.","The flight is cancelled because of the snow."]);
@@ -854,7 +854,7 @@ V(4,"la marche","f","la caminada, l'esglaó","la marcha, el escalón","the walk,
 B(4,"réfléchir","réfléchir",null,"reflexionar","reflexionar","to think over",["Laisse-moi [réfléchir].","Deixa'm reflexionar.","Déjame reflexionar.","Let me think it over."]);
 V(4,"l'avis","m","l'opinió","la opinión, el parecer","the opinion",["Quel est ton [avis] ?","Quina és la teva opinió?","¿Cuál es tu opinión?","What is your opinion?"]);
 V(4,"la faim","f","la gana, la fam","el hambre","the hunger",["J'ai [faim].","Tinc gana.","Tengo hambre.","I am hungry."]);
-V(4,"aussitôt","","tot seguit que, immediatament","enseguida","immediately",["Il est parti [aussitôt].","Va marxar immediatament.","Se fue enseguida.","He left immediately."]);
+V(4,"aussitôt","","tot seguit, immediatament","enseguida","immediately",["Il est parti [aussitôt].","Va marxar immediatament.","Se fue enseguida.","He left immediately."]);
 V(4,"gris","","gris","gris","grey",["Le ciel est [gris].","El cel és gris.","El cielo está gris.","The sky is grey."]);
 B(4,"apparaître","apparaître",null,"aparèixer (de sobte)","surgir","to appear (suddenly)",["Une étoile va [apparaître].","Apareixerà una estrella.","Va a surgir una estrella.","A star is going to appear."]);
 B(4,"prévenir","prévenir",null,"avisar, prevenir","avisar, prevenir","to warn",["Il faut [prévenir] les voisins.","Cal avisar els veïns.","Hay que avisar a los vecinos.","We must warn the neighbours."]);
@@ -1060,7 +1060,7 @@ B(5,"élever","élever",null,"elevar, criar","elevar, criar","to raise, to bring
 B(5,"placer","placer",null,"situar, col·locar els convidats","situar, acomodar","to place, to seat",["Je vais [placer] les invités.","Col·locaré els convidats.","Voy a acomodar a los invitados.","I will seat the guests."]);
 V(5,"la chaleur","f","la calor","el calor","the heat",["La [chaleur] est étouffante.","La calor és sufocant.","El calor es sofocante.","The heat is stifling."]);
 B(5,"prévoir","prévoir",null,"preveure","prever","to foresee, to plan",["On ne peut pas tout [prévoir].","No es pot preveure tot.","No se puede prever todo.","You cannot foresee everything."]);
-V(5,"le diable","m","el diable","el diablo","the devil",["Parle du [diable] !","Parlant del rei de Roma!","¡Hablando del diablo!","Speak of the devil!"]);
+V(5,"le diable","m","el diable","el diablo","the devil",["Le [diable] est dans les détails.","El diable és en els detalls.","El diablo está en los detalles.","The devil is in the detail."]);
 B(5,"discuter","discuter",null,"discutir, xerrar","discutir, charlar","to discuss, to chat",["Nous devons [discuter] de ça.","Hem de parlar d'això.","Tenemos que discutir esto.","We need to discuss this."]);
 V(5,"la page","f","la pàgina","la página","the page",["Ouvrez à la [page] dix.","Obriu per la pàgina deu.","Abrid por la página diez.","Open at page ten."]);
 V(5,"blond","","ros","rubio","blond",["Il a les cheveux [blonds].","Té els cabells rossos.","Tiene el pelo rubio.","He has fair hair."]);

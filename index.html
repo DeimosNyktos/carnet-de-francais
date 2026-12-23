@@ -671,7 +671,10 @@ try {
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
 
 let deck = [];
-function rebuildDeck(){ deck = BASE.concat(state.custom.map(c => Object.assign(c, {custom:true}))); }
+function rebuildDeck(){
+  const base = new Set(BASE.map(c => c.fr.toLowerCase()));   // una carta propia repetida se guarda, pero no se duplica
+  deck = BASE.concat(state.custom.filter(c => !base.has(c.fr.toLowerCase())).map(c => Object.assign(c, {custom:true})));
+}
 rebuildDeck();
 
 const pickL = o => o ? (o[state.lang] || o.es || o.en || o.ca || Object.values(o)[0] || '') : '';
@@ -758,7 +761,7 @@ const TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 const HAS_AUDIO = typeof Audio !== 'undefined';
 const CAN_SPEAK = TTS || HAS_AUDIO;
 
-// Audios pregrabados: audio/<hash>.wav, con voz francesa neuronal generada con Piper (ver tools/).
+// Audios pregrabados: audio/<hash>.mp3, con voz francesa neuronal generada con Piper (ver tools/).
 // El nombre se calcula igual que en tools/generate_audio.py: FNV-1a de 32 bits del texto en UTF-8.
 function audioName(text){
   let h = 0x811c9dc5;
@@ -1225,11 +1228,14 @@ const testVerdict = (right, wrong) => right >= 4 ? 'pass' : wrong >= 2 ? 'fail' 
 function isCognate(fr, tx){
   const bare = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[’]/g, "'").replace(/^(le |la |l'|les |un |une |el |els |los |las |the |to |a |an )/, '');
-  const a = bare(fr), b = bare(tx);
+  // cada acepción por separado y sin aclaraciones: "el metro (medida)" → "el metro"
+  return tx.replace(/\([^)]*\)/g, '').split(',').some(one => alike(bare(fr), bare(one.trim())));
+  function alike(a, b){
   let row = Array.from({length:b.length + 1}, (_, j) => j);
   for (let i = 1; i <= a.length; i++)
     row = row.reduce((out, v, j) => (out.push(j ? Math.min(v + 1, out[j-1] + 1, row[j-1] + (a[i-1] === b[j-1] ? 0 : 1)) : i), out), []);
   return row[b.length] <= 0.25 * Math.max(a.length, b.length);
+  }
 }
 function testPool(cards, lvl, mode, used, lang){
   const all = cards.filter(c => c.lvl === lvl && c.cat !== 'phrase' && !used.has(c.fr) && (mode !== 'cloze' || c.ex));
@@ -1489,7 +1495,7 @@ function renderCards(){
     const it = el('div', 'item'), left = el('div');
     left.append(document.createTextNode(c.fr), el('small', '', `${LEVELS[c.lvl]} · ${t('cat_' + c.cat)} · ${pickL(c.t)}`));
     const del = el('button', 'btn danger sm', t('delete')); del.type = 'button';
-    del.onclick = () => { delete state.cards[c.fr]; state.custom.splice(i, 1); rebuildDeck(); save(); renderCards(); };
+    del.onclick = () => { if (!BASE.some(b => b.fr === c.fr)) delete state.cards[c.fr]; state.custom.splice(i, 1); rebuildDeck(); save(); renderCards(); };
     it.append(left, del); list.append(it);
   });
 

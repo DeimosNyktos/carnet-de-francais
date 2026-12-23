@@ -76,3 +76,14 @@ for (const l of ['ca', 'es', 'en']) {
 const perLevel = [0, 1, 2, 3, 4, 5].map(i => words.filter(c => c.lvl === i).length);
 console.log(`OK tarjetas: ${words.length} de palabra, por nivel ${perLevel}`);
 if (process.argv.includes('--full')) assert.deepEqual(perLevel, [167, 167, 167, 167, 166, 166]);
+
+/* ---------- arreglos de la revisión ---------- */
+const rebuildSrc = /function rebuildDeck\(\)\{[^\n]*(\n  [^\n]*)*?\n?\}/.exec(html)[0];
+const ctx = { BASE: [{ fr: 'le chien' }], state: { custom: [{ fr: 'Le chien' }, { fr: 'le loup' }] } };
+assert.equal(vm.runInNewContext(`let deck;${rebuildSrc};rebuildDeck();deck.map(c => c.fr).join()`, ctx), 'le chien,le loup',
+  'una carta propia repetida no debe duplicar la del mazo');
+assert(isCognate('le métro', 'el metro (medida)'), 'las aclaraciones entre paréntesis no cuentan');
+assert(isCognate('la classe', 'la clase (grupo, aula)'));
+assert(!isCognate('le chien', 'el perro, el can'));
+assert(/AUDIO = 'carnet-audio'/.test(readFileSync(new URL('sw.js', root), 'utf8')), 'el audio necesita una caché que sobreviva a las versiones');
+console.log('OK revisión');
