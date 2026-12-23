@@ -512,7 +512,7 @@ S('tn_subjpqp','subjuntiu plusquamperfet','subjuntivo pluscuamperfecto','pluperf
   .forEach((s, i) => { const [a, b, c] = s.split('|'); S('lvd' + i, a, b, c); });
 S('onb_title','Quin nivell de francès tens?','¿Qué nivel de francés tienes?',"What's your French level?");
 S('onb_sub','Segons el MECR. Pujaràs de nivell quan dominis el 80% de les cartes.','Según el MCER. Subirás de nivel cuando domines el 80% de las cartas.','Based on the CEFR. You level up once you master 80% of the cards.');
-S('onb_test','Fer el test de nivell (≈ 2 min)','Hacer el test de nivel (≈ 2 min)','Take the placement test (≈ 2 min)');
+S('onb_test','Fer el test de nivell (≈ 5 min)','Hacer el test de nivel (≈ 5 min)','Take the placement test (≈ 5 min)');
 S('onb_or','o tria directament','o elige directamente','or pick directly');
 S('test_q','Pregunta {n}','Pregunta {n}','Question {n}');
 S('test_result','El teu nivell de partida','Tu nivel de partida','Your starting level');
@@ -1104,18 +1104,18 @@ function exMcq(c, host, done, o = {}){
 }
 
 // Producir: mi idioma → elegir la palabra en francés
-function exMcqRev(c, host, done){
+function exMcqRev(c, host, done, o = {}){
   host.append(el('div', 'prompt-label', t('choose_l12fr')), el('div', 'french-word', tr(c)));
   host.append(optionsList([c.fr, ...distractors(c, d => d.fr, 3)], c.fr, ok => {
-    addExtras(c, host);
+    if (o.extras !== false) addExtras(c, host);
     announce(ok ? t('ok_right') : t('wrong', {w:c.fr}));
-    if (state.sound) speak(c.fr);
+    if (state.sound && o.extras !== false) speak(c.fr);
     done(ok);
   }));
 }
 
 // Producir: escribir la palabra (mi idioma → francés) o completar una frase (cloze)
-function exType(c, host, done, cloze){
+function exType(c, host, done, cloze, o = {}){
   const targets = targetsFor(c, cloze);
   const shown = cloze ? BRACKET_RE.exec(c.ex.f)[1] : c.fr;
   let blank = null;
@@ -1150,9 +1150,9 @@ function exType(c, host, done, cloze){
       : res === 'almost' ? t('almost', {w:shown}) : t('wrong', {w:shown});
     fb.textContent = msg; fb.className = 'fb ' + (ok ? 'ok' : 'bad');
     if (blank){ blank.textContent = shown; blank.classList.add(ok ? 'ok' : 'bad'); }
-    addExtras(c, host, {noExample: cloze});
+    if (o.extras !== false) addExtras(c, host, {noExample: cloze});
     announce(msg);
-    if (state.sound) speak(cloze ? c.ex.f : c.fr);
+    if (state.sound && o.extras !== false) speak(cloze ? c.ex.f : c.fr);
     done(ok);
   };
   chk.onclick = () => { if (input.value.trim()) finish(checkAnswer(input.value, targets)); else input.focus(); };
@@ -1340,8 +1340,27 @@ function renderOnboard(){
 $('onboardTest').onclick = () => startTest();
 
 let test = null;
+// <test-rule>
+const TEST_MODES = ['mcq','mcqRev','cloze','mcq','mcqRev'];
+const testVerdict = (right, wrong) => right >= 4 ? 'pass' : wrong >= 2 ? 'fail' : 'more';
+// Palabra casi igual a su traducción: se acierta sin saber francés.
+function isCognate(fr, tx){
+  const bare = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’]/g, "'").replace(/^(le |la |l'|les |un |une |el |els |los |las |the |to |a |an )/, '');
+  const a = bare(fr), b = bare(tx);
+  let row = Array.from({length:b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++)
+    row = row.reduce((out, v, j) => (out.push(j ? Math.min(v + 1, out[j-1] + 1, row[j-1] + (a[i-1] === b[j-1] ? 0 : 1)) : i), out), []);
+  return row[b.length] <= 0.25 * Math.max(a.length, b.length);
+}
+function testPool(cards, lvl, mode, used, lang){
+  const all = cards.filter(c => c.lvl === lvl && c.cat !== 'phrase' && !used.has(c.fr) && (mode !== 'cloze' || c.ex));
+  const hard = all.filter(c => !isCognate(c.fr, c.t[lang] || c.t.es));
+  return hard.length ? hard : all;
+}
+// </test-rule>
 function startTest(){
-  test = {lvl:0, q:0, right:0, asked:0, used:new Set()};
+  test = {lvl:0, right:0, wrong:0, asked:0, used:new Set()};
   go('test');
   testQuestion();
 }
@@ -1351,22 +1370,30 @@ function testQuestion(){
   $('testNext').classList.remove('show');
   $('testNext').textContent = t('next');
   $('testCancel').textContent = t('cancel');
-  const pool = BASE.filter(c => c.lvl === test.lvl && !test.used.has(c.fr));
-  const c = rand(pool);
+  const mode = TEST_MODES[test.right + test.wrong];
+  const c = rand(testPool(BASE, test.lvl, mode, test.used, state.lang));
   test.used.add(c.fr);
   $('testLabel').textContent = `${t('test_q', {n:test.asked + 1})} · ${LEVELS[test.lvl]}`;
-  exMcq(c, host, ok => {
-    test.asked++; test.q++;
-    if (ok) test.right++;
+  let idk = null;
+  const done = ok => {
+    test.asked++;
+    if (ok) test.right++; else test.wrong++;
+    if (idk) idk.remove();
     $('testNext').classList.add('show');
     setTimeout(() => $('testNext').focus({preventScroll:true}), 30);
-  }, {extras:false});
+  };
+  if (mode === 'cloze') return exType(c, host, done, true, {extras:false});
+  (mode === 'mcq' ? exMcq : exMcqRev)(c, host, done, {extras:false});
+  idk = el('button', 'btn ghost', t('dontknow'));
+  idk.type = 'button';
+  idk.onclick = () => { host.querySelectorAll('.opt-btn').forEach(b => b.disabled = true); done(false); };
+  host.append(idk);
 }
 $('testNext').onclick = () => {
-  const finished = test.right >= 2 || test.q - test.right >= 2;   // 2 aciertos = pasa · 2 fallos = no pasa
-  if (!finished) return testQuestion();
-  if (test.right >= 2 && test.lvl < 5){ test.lvl++; test.q = 0; test.right = 0; return testQuestion(); }
-  testResult(test.right >= 2 ? 5 : test.lvl);
+  const verdict = testVerdict(test.right, test.wrong);
+  if (verdict === 'more') return testQuestion();
+  if (verdict === 'pass' && test.lvl < 5){ test.lvl++; test.right = test.wrong = 0; return testQuestion(); }
+  testResult(test.lvl);
 };
 function testResult(level){
   const host = $('testHost');

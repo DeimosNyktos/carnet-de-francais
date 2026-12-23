@@ -9,7 +9,7 @@ A free, offline-friendly web app to learn French with **spaced repetition**, **C
 
 ## Features
 
-- **CEFR levels A1 → C2.** Pick your level or take a short placement test (~2 min). You level up when you master 80% of the cards of your level.
+- **CEFR levels A1 → C2.** Pick your level or take a short placement test (~5 min). You level up when you master 80% of the cards of your level.
 - **Spaced repetition.** Each card moves through boxes with growing intervals (5 min, 1, 3, 7, 14 days). Mistakes come back sooner.
 - **Active recall, not just recognition.** Flip cards, multiple choice (both directions), typing the answer (accent-tolerant, typo hints) and fill-in-the-blank sentences. The harder a card is for you, the more demanding the exercise.
 - **Three interface/translation languages:** Catalan, Spanish and English.
