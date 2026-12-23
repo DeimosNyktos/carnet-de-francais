@@ -59,6 +59,103 @@ assert.equal(noteFor({ cat: 'vocab', g: '' }), '', 'un adjetivo no es un nombre 
 assert.equal(noteFor({ cat: 'verb', inf: 'manger', tn: null }), 'cat_verb');
 console.log(`OK mazo (${BASE.length})`);
 
+/* ---------- conjugaciones ---------- */
+const conjStart = html.indexOf('const PRON =');
+const { conjOf, conjTable } = vm.runInNewContext(
+  html.slice(conjStart, html.indexOf('/* ====', conjStart)) + ';({conjOf, conjTable})');
+const infs = new Set(BASE.filter(c => c.cat === 'verb').map(c => c.inf));
+for (const inf of infs) {
+  const v = conjOf(inf);
+  assert(v, `sin tabla de conjugación: ${inf}`);
+  for (const [k, forms] of Object.entries(conjTable(v))) {
+    assert.equal(forms.length, v.il ? 1 : 6, `${inf} ${k}`);
+    for (const f of forms) assert(!/undefined|null|NaN/.test(f), `${inf}: ${f}`);
+  }
+}
+for (const none of [undefined, '', 'bonjour']) assert(!conjOf(none), 'sin infinitivo no hay tabla');
+// presente (je, il, nous, vous, ils) / participio / futuro (je) / imperfecto (nous); contrastado con Wikcionario
+const GOLD = `
+être: suis est sommes êtes sont / été / serai / étions
+avoir: ai a avons avez ont / eu / aurai / avions
+aller: vais va allons allez vont / allé / irai / allions
+faire: fais fait faisons faites font / fait / ferai / faisions
+dire: dis dit disons dites disent / dit / dirai / disions
+pouvoir: peux peut pouvons pouvez peuvent / pu / pourrai / pouvions
+vouloir: veux veut voulons voulez veulent / voulu / voudrai / voulions
+valoir: vaux vaut valons valez valent / valu / vaudrai / valions
+devoir: dois doit devons devez doivent / dû / devrai / devions
+savoir: sais sait savons savez savent / su / saurai / savions
+venir: viens vient venons venez viennent / venu / viendrai / venions
+tenir: tiens tient tenons tenez tiennent / tenu / tiendrai / tenions
+courir: cours court courons courez courent / couru / courrai / courions
+mourir: meurs meurt mourons mourez meurent / mort / mourrai / mourions
+partir: pars part partons partez partent / parti / partirai / partions
+sortir: sors sort sortons sortez sortent / sorti / sortirai / sortions
+sentir: sens sent sentons sentez sentent / senti / sentirai / sentions
+mentir: mens ment mentons mentez mentent / menti / mentirai / mentions
+dormir: dors dort dormons dormez dorment / dormi / dormirai / dormions
+servir: sers sert servons servez servent / servi / servirai / servions
+recevoir: reçois reçoit recevons recevez reçoivent / reçu / recevrai / recevions
+apercevoir: aperçois aperçoit apercevons apercevez aperçoivent / aperçu / apercevrai / apercevions
+voir: vois voit voyons voyez voient / vu / verrai / voyions
+prévoir: prévois prévoit prévoyons prévoyez prévoient / prévu / prévoirai / prévoyions
+asseoir: assieds assied asseyons asseyez asseyent / assis / assiérai / asseyions
+prendre: prends prend prenons prenez prennent / pris / prendrai / prenions
+mettre: mets met mettons mettez mettent / mis / mettrai / mettions
+battre: bats bat battons battez battent / battu / battrai / battions
+foutre: fous fout foutons foutez foutent / foutu / foutrai / foutions
+naître: nais naît naissons naissez naissent / né / naîtrai / naissions
+connaître: connais connaît connaissons connaissez connaissent / connu / connaîtrai / connaissions
+plaire: plais plaît plaisons plaisez plaisent / plu / plairai / plaisions
+taire: tais tait taisons taisez taisent / tu / tairai / taisions
+suivre: suis suit suivons suivez suivent / suivi / suivrai / suivions
+vivre: vis vit vivons vivez vivent / vécu / vivrai / vivions
+écrire: écris écrit écrivons écrivez écrivent / écrit / écrirai / écrivions
+conduire: conduis conduit conduisons conduisez conduisent / conduit / conduirai / conduisions
+lire: lis lit lisons lisez lisent / lu / lirai / lisions
+rire: ris rit rions riez rient / ri / rirai / riions
+suffire: suffis suffit suffisons suffisez suffisent / suffi / suffirai / suffisions
+croire: crois croit croyons croyez croient / cru / croirai / croyions
+boire: bois boit buvons buvez boivent / bu / boirai / buvions
+craindre: crains craint craignons craignez craignent / craint / craindrai / craignions
+atteindre: atteins atteint atteignons atteignez atteignent / atteint / atteindrai / atteignions
+rejoindre: rejoins rejoint rejoignons rejoignez rejoignent / rejoint / rejoindrai / rejoignions
+ouvrir: ouvre ouvre ouvrons ouvrez ouvrent / ouvert / ouvrirai / ouvrions
+souffrir: souffre souffre souffrons souffrez souffrent / souffert / souffrirai / souffrions
+finir: finis finit finissons finissez finissent / fini / finirai / finissions
+attendre: attends attend attendons attendez attendent / attendu / attendrai / attendions
+perdre: perds perd perdons perdez perdent / perdu / perdrai / perdions
+manger: mange mange mangeons mangez mangent / mangé / mangerai / mangions
+commencer: commence commence commençons commencez commencent / commencé / commencerai / commencions
+appeler: appelle appelle appelons appelez appellent / appelé / appellerai / appelions
+jeter: jette jette jetons jetez jettent / jeté / jetterai / jetions
+acheter: achète achète achetons achetez achètent / acheté / achèterai / achetions
+lever: lève lève levons levez lèvent / levé / lèverai / levions
+préférer: préfère préfère préférons préférez préfèrent / préféré / préférerai / préférions
+protéger: protège protège protégeons protégez protègent / protégé / protégerai / protégions
+inquiéter: inquiète inquiète inquiétons inquiétez inquiètent / inquiété / inquiéterai / inquiétions
+élever: élève élève élevons élevez élèvent / élevé / élèverai / élevions
+payer: paie paie payons payez paient / payé / paierai / payions
+envoyer: envoie envoie envoyons envoyez envoient / envoyé / enverrai / envoyions
+appuyer: appuie appuie appuyons appuyez appuient / appuyé / appuierai / appuyions
+crier: crie crie crions criez crient / crié / crierai / criions
+regretter: regrette regrette regrettons regrettez regrettent / regretté / regretterai / regrettions
+`;
+for (const line of GOLD.trim().split('\n')) {
+  const [inf, want] = line.split(': '), v = conjOf(inf);
+  assert.equal([v.p.filter((_, i) => i !== 1).join(' '), v.pp, v.fs + 'ai', (v.isN || v.is) + 'ions'].join(' / '), want, inf);
+}
+const row = (inf, k, i) => conjTable(conjOf(inf))[k][i];
+assert.equal(row('falloir', 'pres', 0), 'il faut');
+assert.equal(row("s'en aller", 'pres', 0), "je m'en vais");
+assert.equal(row("s'en aller", 'pc', 5), "ils/elles s'en sont allé");
+assert.equal(row("s'attendre à", 'pres', 1), "tu t'attends à");
+assert.equal(row('se rendre compte', 'pc', 0), 'je me suis rendu compte');
+assert.equal(row('se taire', 'imp', 3), 'nous nous taisions');
+const etre = [...infs].filter(i => conjOf(i).aux === 'être' && !conjOf(i).refl);
+assert.equal(etre.sort().join(' '), 'aller apparaître arriver descendre devenir entrer monter mourir naître partir parvenir passer remonter rentrer rester retourner revenir sortir tomber venir');
+console.log(`OK conjugaciones (${infs.size})`);
+
 /* ---------- tarjetas de palabra ---------- */
 const words = BASE.filter(c => c.cat !== 'phrase');
 for (const c of words) {

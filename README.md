@@ -14,7 +14,7 @@ A free, offline-friendly web app to learn French with **spaced repetition**, **C
 - **Active recall, not just recognition.** Flip cards, multiple choice (both directions), typing the answer (accent-tolerant, typo hints) and fill-in-the-blank sentences. The harder a card is for you, the more demanding the exercise.
 - **Three interface/translation languages:** Catalan, Spanish and English.
 - **Pronunciation** with pre-generated French audio (a neural voice), so it sounds the same on every device; each clip works offline once you have played it. Optional autoplay. Cards you add yourself fall back to the browser's French voice.
-- **Verb conjugation tables** (présent, passé composé, imparfait, futur, conditionnel) for the main verbs in the deck.
+- **Verb conjugation tables** (présent, passé composé, imparfait, futur, conditionnel) for every verb in the deck.
 - **Progress tracking:** daily goal, day streak, accuracy, per-level progress and a "difficult words" review.
 - **Your own cards:** add them in the app or import/export them as CSV.
 - **Light / dark / auto theme**, keyboard shortcuts (`Space` to flip, `1–4` to answer, `Esc` to close dialogs) and screen-reader announcements.
@@ -55,7 +55,7 @@ es,A2,vocab,la pomme,la manzana,,Je mange une [pomme].,Como una manzana.
 | Deck checks | `node tools/check.mjs --full --audio` |
 | Spaced repetition | `grade()`, `pickNext()` and `INTERVALS` |
 | Answer checking | `clean()`, `checkAnswer()` (normalises accents, apostrophes, `œ`, articles, pronouns) |
-| Conjugation tables | `CONJ` + `conjTable()` (generated from a few stems per verb) |
+| Conjugation tables | `conjOf()` + `conjTable()` (`CONJ` for unique verbs, `FAM` for irregular families, rules for the rest) |
 | Pronunciation | `speak()` plays `audio/<hash>.mp3`; falls back to the system French voice |
 | Audio generation | `tools/generate_audio.py` + `tools/texts.json` |
 | PWA | `manifest.webmanifest`, `sw.js`, `icon-*.png` |
@@ -79,7 +79,6 @@ If you change the deck, update `tools/texts.json` and run the script again; it o
 - Levels of the word cards follow frequency, not an official CEFR list; translations have not had a native review.
 - Cards you add yourself have no audio. They use the browser's French voice, and if your device has none, the app tells you instead of reading French with a Spanish voice.
 - Progress lives in one browser; it is not synced between devices.
-- Reflexive and impersonal verbs have no conjugation table yet.
 
 ## Ideas / roadmap
 

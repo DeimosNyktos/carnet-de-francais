@@ -474,6 +474,8 @@ S('speak','Escoltar','Escuchar','Listen');
 S('conj','📖 Conjugació','📖 Conjugación','📖 Conjugation');
 S('conj_title','Conjugació: {v}','Conjugación: {v}','Conjugation: {v}');
 S('conj_etre','Amb être el participi concorda en gènere i nombre.','Con être el participio concuerda en género y número.','With être the participle agrees in gender and number.');
+S('conj_both','Amb complement directe fa servir avoir.','Con complemento directo usa avoir.','With a direct object it takes avoir.');
+S('conj_inv','Aquí el participi no concorda: elles se sont rendu compte.','Aquí el participio no concuerda: elles se sont rendu compte.','Here the participle does not agree: elles se sont rendu compte.');
 S('close','Tancar','Cerrar','Close');
 S('score','Encerts','Aciertos','Correct');
 S('streak_short','ratxa','racha','streak');
@@ -598,33 +600,90 @@ const AUX = {avoir:['ai','as','a','avons','avez','ont'], être:['suis','es','est
 const END_IMP = ['ais','ais','ait','ions','iez','aient'];
 const END_FUT = ['ai','as','a','ons','ez','ont'];
 const ER = stem => [stem+'e', stem+'es', stem+'e', stem+'ons', stem+'ez', stem+'ent'];
+// Verbos únicos. El resto lo deduce conjOf(): familias irregulares (FAM) o reglas de -er, -ir y -re.
 const CONJ = {
   'être':    {p:['suis','es','est','sommes','êtes','sont'], pp:'été', aux:'avoir', fs:'ser', is:'ét'},
   'avoir':   {p:['ai','as','a','avons','avez','ont'], pp:'eu', aux:'avoir', fs:'aur', is:'av'},
   'aller':   {p:['vais','vas','va','allons','allez','vont'], pp:'allé', aux:'être', fs:'ir', is:'all'},
-  'parler':  {p:ER('parl'), pp:'parlé', aux:'avoir', fs:'parler', is:'parl'},
-  'finir':   {p:['finis','finis','finit','finissons','finissez','finissent'], pp:'fini', aux:'avoir', fs:'finir', is:'finiss'},
   'faire':   {p:['fais','fais','fait','faisons','faites','font'], pp:'fait', aux:'avoir', fs:'fer', is:'fais'},
+  'dire':    {p:['dis','dis','dit','disons','dites','disent'], pp:'dit', aux:'avoir', fs:'dir', is:'dis'},
   'pouvoir': {p:['peux','peux','peut','pouvons','pouvez','peuvent'], pp:'pu', aux:'avoir', fs:'pourr', is:'pouv'},
   'vouloir': {p:['veux','veux','veut','voulons','voulez','veulent'], pp:'voulu', aux:'avoir', fs:'voudr', is:'voul'},
-  'prendre': {p:['prends','prends','prend','prenons','prenez','prennent'], pp:'pris', aux:'avoir', fs:'prendr', is:'pren'},
-  'manger':  {p:['mange','manges','mange','mangeons','mangez','mangent'], pp:'mangé', aux:'avoir', fs:'manger', is:'mange', isN:'mang'},
+  'valoir':  {p:['vaux','vaux','vaut','valons','valez','valent'], pp:'valu', aux:'avoir', fs:'vaudr', is:'val'},
+  'falloir': {p:[,,'faut'], pp:'fallu', aux:'avoir', fs:'faudr', is:'fall', il:true},   // solo existe con «il»
   'devoir':  {p:['dois','dois','doit','devons','devez','doivent'], pp:'dû', aux:'avoir', fs:'devr', is:'dev'},
-  'partir':  {p:['pars','pars','part','partons','partez','partent'], pp:'parti', aux:'être', fs:'partir', is:'part'},
-  'savoir':  {p:['sais','sais','sait','savons','savez','savent'], pp:'su', aux:'avoir', fs:'saur', is:'sav'},
-  'venir':   {p:['viens','viens','vient','venons','venez','viennent'], pp:'venu', aux:'être', fs:'viendr', is:'ven'}
+  'savoir':  {p:['sais','sais','sait','savons','savez','savent'], pp:'su', aux:'avoir', fs:'saur', is:'sav'}
 };
+// final del infinitivo → raíz de je/tu/il, de nous/vous, de ils, participio, raíz del futuro [, forma de il]
+// Gana la primera que encaja: las más largas van antes.
+const FAM = [
+  ['venir','vien','ven','vienn','venu','viendr'], ['tenir','tien','ten','tienn','tenu','tiendr'],
+  ['courir','cour','cour','cour','couru','courr'], ['mourir','meur','mour','meur','mort','mourr'],
+  ['partir','par','part','part','parti','partir'], ['sortir','sor','sort','sort','sorti','sortir'],
+  ['sentir','sen','sent','sent','senti','sentir'], ['mentir','men','ment','ment','menti','mentir'],
+  ['dormir','dor','dorm','dorm','dormi','dormir'], ['servir','ser','serv','serv','servi','servir'],
+  ['cevoir','çoi','cev','çoiv','çu','cevr'], ['prévoir','prévoi','prévoy','prévoi','prévu','prévoir'],
+  ['voir','voi','voy','voi','vu','verr'], ['asseoir','assied','assey','assey','assis','assiér'],
+  ['prendre','prend','pren','prenn','pris','prendr'], ['mettre','met','mett','mett','mis','mettr'],
+  ['battre','bat','batt','batt','battu','battr'], ['foutre','fou','fout','fout','foutu','foutr'],
+  ['connaître','connai','connaiss','connaiss','connu','connaîtr','connaît'],
+  ['naître','nai','naiss','naiss','né','naîtr','naît'], ['aître','ai','aiss','aiss','u','aîtr','aît'],
+  ['plaire','plai','plais','plais','plu','plair','plaît'], ['taire','tai','tais','tais','tu','tair'],
+  ['suivre','sui','suiv','suiv','suivi','suivr'], ['vivre','vi','viv','viv','vécu','vivr'],
+  ['crire','cri','criv','criv','crit','crir'], ['uire','ui','uis','uis','uit','uir'],
+  ['lire','li','lis','lis','lu','lir'], ['rire','ri','ri','ri','ri','rir'], ['suffire','suffi','suffis','suffis','suffi','suffir'],
+  ['croire','croi','croy','croi','cru','croir'], ['boire','boi','buv','boiv','bu','boir'],
+  ['aindre','ain','aign','aign','aint','aindr'], ['eindre','ein','eign','eign','eint','eindr'],
+  ['oindre','oin','oign','oign','oint','oindr']
+];
+const ETRE = 'arriver entrer rester tomber naître mourir partir venir revenir devenir parvenir apparaître'.split(' ');
+// se mueven con être, pero con complemento directo usan avoir (j'ai monté la valise)
+const BOTH = 'passer sortir monter remonter descendre rentrer retourner'.split(' ');
+const pres3 = (s, n, ils, il) => [s+'s', s+'s', il || (/[dt]$/.test(s) ? s : s+'t'), n+'ons', n+'ez', ils+'ent'];
+function conjOf(inf){
+  const refl = /^(?:se |s')(en )?(\S+)(.*)$/.exec(inf || '');
+  if (refl){
+    const v = conjOf(refl[2]);
+    return v && {...v, aux:'être', both:false, refl:true, en:refl[1] || '', tail:refl[3]};
+  }
+  if (Object.hasOwn(CONJ, inf)) return CONJ[inf];
+  const m = /^(\S+)(er|ir|re)$/.exec(inf || ''); if (!m) return null;
+  const both = BOTH.includes(inf), aux = both || ETRE.includes(inf) ? 'être' : 'avoir';
+  const stem = m[1], f = FAM.find(x => inf.endsWith(x[0]));
+  if (f){
+    const pre = inf.slice(0, -f[0].length), [s, n, ils, pp, fs] = f.slice(1).map(x => pre + x);
+    return {p:pres3(s, n, ils, f[6] && pre + f[6]), pp, aux, both, fs, is:n};
+  }
+  if (m[2] === 're') return {p:pres3(stem, stem, stem), pp:stem+'u', aux, both, fs:stem+'r', is:stem};
+  if (/[vf]rir$/.test(inf)) return {p:ER(stem), pp:stem.slice(0, -1)+'ert', aux, both, fs:inf, is:stem};   // ouvrir, offrir
+  if (m[2] === 'ir') return {p:pres3(stem+'i', stem+'iss', stem+'iss'), pp:stem+'i', aux, both, fs:inf, is:stem+'iss'};
+  // -er: la raíz cambia ante e muda (mute) y ante a/o (hard)
+  const mute = /(appel|jet)$/.test(stem) ? stem + stem.at(-1)
+    : stem.replace(/[ao]y$|uy$/, x => x[0]+'i').replace(/e([bcdfghjklmnpqrstvwxz])$/, 'è$1').replace(/é([bcdfghjklmnpqrstvwxz]+)$/, 'è$1');
+  const hard = stem.replace(/c$/, 'ç').replace(/g$/, 'ge');
+  const p = ER(mute); p[3] = hard+'ons'; p[4] = stem+'ez';
+  const fs = /envoy$/.test(stem) ? stem.slice(0, -2)+'err' : /é[^aeiouyàâèéêîôû]+$/.test(stem) ? inf : mute+'er';
+  return {p, pp:stem+'é', aux, both, fs, is:hard, isN:stem};
+}
 const VOWEL = /^[aeiouyàâäéèêëîïôöùûüh]/i;
+const REFL = ['me','te','se','nous','vous','se'];
 const withPron = (i, f) => i === 0 ? (VOWEL.test(f) ? "j'" + f : 'je ' + f) : PRON[i] + ' ' + f;
 function conjTable(v){
   const rows = {pres:[], pc:[], imp:[], fut:[], cond:[]};
-  for (let i = 0; i < 6; i++){
+  const add = (k, i, f) => {
+    if (v.refl){
+      f = v.en + f;
+      f = (/e$/.test(REFL[i]) && VOWEL.test(f) ? REFL[i][0] + "'" : REFL[i] + ' ') + f;
+    }
+    rows[k].push(v.il ? 'il ' + f : withPron(i, f + (v.tail || '')));
+  };
+  for (const i of v.il ? [2] : [0,1,2,3,4,5]){
     const stemI = (i === 3 || i === 4) && v.isN ? v.isN : v.is;
-    rows.pres.push(withPron(i, v.p[i]));
-    rows.pc.push(withPron(i, AUX[v.aux][i] + ' ' + v.pp));
-    rows.imp.push(withPron(i, stemI + END_IMP[i]));
-    rows.fut.push(withPron(i, v.fs + END_FUT[i]));
-    rows.cond.push(withPron(i, v.fs + END_IMP[i]));
+    add('pres', i, v.p[i]);
+    add('pc', i, AUX[v.aux][i] + ' ' + v.pp);
+    add('imp', i, stemI + END_IMP[i]);
+    add('fut', i, v.fs + END_FUT[i]);
+    add('cond', i, v.fs + END_IMP[i]);
   }
   return rows;
 }
@@ -903,7 +962,7 @@ function addExtras(c, host, o = {}){
     s.append(exNodes(c.ex.f, 'show').frag, speakBtn(c.ex.f));
     box.append(s, el('div', 'ex-tr', pickL(c.ex.t)));
   }
-  if (c.cat === 'verb' && CONJ[c.inf]){
+  if (c.cat === 'verb' && conjOf(c.inf)){
     const b = el('button', 'btn ghost sm', t('conj'));
     b.type = 'button';
     b.onclick = () => showConj(c.inf);
@@ -1158,7 +1217,7 @@ $('luBtn').onclick = () => {
    =================================================================== */
 let conjFocus = null;
 function showConj(inf){
-  const v = CONJ[inf]; if (!v) return;
+  const v = conjOf(inf); if (!v) return;
   const rows = conjTable(v);
   const tenses = ['pres', 'pc', 'imp', 'fut', 'cond'];
   const draw = key => {
@@ -1170,11 +1229,12 @@ function showConj(inf){
     }));
     $('conjTable').replaceChildren(...rows[key].map((f, i) => {
       const row = document.createElement('tr');
-      const m = /^(j'|je |tu |il\/elle |nous |vous |ils\/elles )(.*)$/.exec(f) || ['', '', f];
+      const m = /^(j'|je |tu |il\/elle |il |nous |vous |ils\/elles )(.*)$/.exec(f) || ['', '', f];
       row.append(el('td', '', m[1].trim()), el('td', '', m[2]));
       return row;
     }));
-    $('conjNote').textContent = key === 'pc' && v.aux === 'être' ? t('conj_etre') : '';
+    $('conjNote').textContent = key !== 'pc' || v.aux !== 'être' ? ''
+      : v.tail === ' compte' ? t('conj_inv') : t('conj_etre') + (v.both ? ' ' + t('conj_both') : '');
   };
   $('conjTitle').textContent = t('conj_title', {v:inf});
   $('conjClose').textContent = t('close');

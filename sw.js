@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y usarla sin conexión.
 // Sube el número de versión cuando cambies archivos para forzar la actualización de la caché.
-const CACHE = 'carnet-fr-v5';
+const CACHE = 'carnet-fr-v6';
 const AUDIO = 'carnet-audio';   // sin versión: cada archivo se llama como el hash de su texto
 const ASSETS = ['./', './index.html', './cards.js','./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
