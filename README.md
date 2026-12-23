@@ -9,7 +9,7 @@ A free, offline-friendly web app to learn French with **spaced repetition**, **C
 
 ## Features
 
-- **CEFR levels A1 → C2.** Pick your level or take a short placement test (~5 min). You level up when you master 80% of the cards of your level.
+- **CEFR levels A1 → C2.** Pick your level or take a placement test (~5 min, up to 30 questions mixing both translation directions and fill-in-the-blank). You level up when you master 80% of the cards of your level.
 - **Spaced repetition.** Each card moves through boxes with growing intervals (5 min, 1, 3, 7, 14 days). Mistakes come back sooner.
 - **Active recall, not just recognition.** Flip cards, multiple choice (both directions), typing the answer (accent-tolerant, typo hints) and fill-in-the-blank sentences. The harder a card is for you, the more demanding the exercise.
 - **Three interface/translation languages:** Catalan, Spanish and English.
@@ -51,7 +51,8 @@ es,A2,vocab,la pomme,la manzana,,Je mange une [pomme].,Como una manzana.
 
 | Piece | Where |
 |---|---|
-| Deck (89 cards, 3 languages) | `BASE` array in the `<script>` of `index.html` |
+| Deck (1000 word cards + 25 phrases, 3 languages) | `BASE` array in `cards.js` |
+| Deck checks | `node tools/check.mjs --full --audio` |
 | Spaced repetition | `grade()`, `pickNext()` and `INTERVALS` |
 | Answer checking | `clean()`, `checkAnswer()` (normalises accents, apostrophes, `œ`, articles, pronouns) |
 | Conjugation tables | `CONJ` + `conjTable()` (generated from a few stems per verb) |
@@ -75,14 +76,14 @@ If you change the deck, update `tools/texts.json` and run the script again; it o
 
 ## Known limitations
 
-- Small deck (89 cards): good for trying the method, not a complete course.
+- Levels of the word cards follow frequency, not an official CEFR list; translations have not had a native review.
 - Cards you add yourself have no audio. They use the browser's French voice, and if your device has none, the app tells you instead of reading French with a Spanish voice.
 - Progress lives in one browser; it is not synced between devices.
 - Reflexive and impersonal verbs have no conjugation table yet.
 
 ## Ideas / roadmap
 
-- Larger decks by topic.
+- Decks by topic.
 - Export/import of progress.
 - More tenses (subjunctive) in the conjugation tables.
 
@@ -91,5 +92,7 @@ If you change the deck, update `tools/texts.json` and run the script again; it o
 [MIT](LICENSE) © 2026 Deimos
 
 ## Credits
+
+The word selection and frequency ranking come from [Lexique 3.83](http://www.lexique.org) (New, Pallier et al.), CC BY-SA 4.0. That licence, not MIT, applies to `docs/frances-1000-palabras.csv` and `docs/frances-candidatas.csv`.
 
 French pronunciation audio: voice `fr_FR-siwis-medium` from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), trained on the SIWIS French Speech Synthesis Database (University of Edinburgh, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), generated with Piper.
