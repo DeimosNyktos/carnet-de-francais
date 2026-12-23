@@ -1,11 +1,11 @@
 """Genera los audios de pronunciación francesa de Carnet de Français.
 
-Cada texto de tools/texts.json se convierte en audio/<hash>.wav, donde <hash> es el
+Cada texto de tools/texts.json se convierte en audio/<hash>.mp3, donde <hash> es el
 FNV-1a de 32 bits (8 caracteres hexadecimales) del texto en UTF-8. La app calcula el mismo
 nombre en JavaScript, así que no hace falta ningún índice para encontrar cada audio.
 
 Requisitos (dentro de un entorno virtual):
-    pip install piper-tts
+    pip install piper-tts      (y ffmpeg en el PATH)
     python -m piper.download_voices fr_FR-siwis-medium --download-dir voces
 
 Uso:
@@ -16,6 +16,8 @@ Voz: fr_FR-siwis-medium, entrenada con la base SIWIS (Universidad de Edimburgo, 
 """
 import argparse
 import json
+import subprocess
+import tempfile
 import wave
 from pathlib import Path
 
@@ -46,7 +48,7 @@ def main() -> None:
 
     names: dict[str, str] = {}
     for t in texts:
-        name = fnv1a(t) + ".wav"
+        name = fnv1a(t) + ".mp3"
         if name in names and names[name] != t:
             raise SystemExit(f"Colisión de hash entre {names[name]!r} y {t!r}")
         names[name] = t
@@ -58,12 +60,15 @@ def main() -> None:
         if path.exists() and not args.force:
             skipped += 1
             continue
-        with wave.open(str(path), "wb") as wav:
-            voice.synthesize_wav(text, wav)
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp) / "a.wav"
+            with wave.open(str(raw), "wb") as wav:
+                voice.synthesize_wav(text, wav)
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(raw),
+                            "-ac", "1", "-b:a", "32k", str(path)], check=True)
         made += 1
 
-    (out / "index.json").write_text(json.dumps(sorted(names), indent=1) + "\n", encoding="utf-8")
-    total_mb = sum(p.stat().st_size for p in out.glob("*.wav")) / 1e6
+    total_mb = sum(p.stat().st_size for p in out.glob("*.mp3")) / 1e6
     print(f"Audios nuevos: {made} · ya existían: {skipped} · total {len(names)} · {total_mb:.1f} MB")
 
 

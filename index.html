@@ -885,7 +885,7 @@ const CAN_SPEAK = TTS || HAS_AUDIO;
 function audioName(text){
   let h = 0x811c9dc5;
   for (const b of new TextEncoder().encode(text)){ h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
-  return h.toString(16).padStart(8, '0') + '.wav';
+  return h.toString(16).padStart(8, '0') + '.mp3';
 }
 let currentAudio = null;
 function stopSpeaking(){

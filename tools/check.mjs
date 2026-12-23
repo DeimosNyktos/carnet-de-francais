@@ -1,6 +1,6 @@
 // Comprobaciones sin dependencias: node tools/check.mjs [--audio]
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
@@ -31,3 +31,12 @@ assert.equal(testPool(mixed, 0, 'cloze', new Set(), 'es').map(c => c.fr).join(),
 assert.equal(testPool(mixed, 0, 'mcq', new Set(['le chien']), 'es').map(c => c.fr).join(), 'le pain');
 
 console.log('OK');
+
+/* ---------- audio ---------- */
+if (process.argv.includes('--audio')) {
+  const texts = JSON.parse(readFileSync(new URL('tools/texts.json', root), 'utf8'));
+  const name = s => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) h = Math.imul(h ^ b, 0x01000193) >>> 0; return h.toString(16).padStart(8, '0'); };
+  const missing = texts.filter(x => !existsSync(new URL(`audio/${name(x)}.mp3`, root)));
+  assert.equal(missing.length, 0, `faltan ${missing.length} audios, p. ej. ${missing[0]}`);
+  console.log(`OK audio (${texts.length})`);
+}
