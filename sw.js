@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y usarla sin conexión.
 // Sube el número de versión cuando cambies archivos para forzar la actualización de la caché.
-const CACHE = 'carnet-fr-v4';
+const CACHE = 'carnet-fr-v5';
 const AUDIO = 'carnet-audio';   // sin versión: cada archivo se llama como el hash de su texto
 const ASSETS = ['./', './index.html', './cards.js','./manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
@@ -36,6 +36,8 @@ self.addEventListener('fetch', e => {
     // red primero (para recibir actualizaciones); si no hay conexión, la copia guardada
     e.respondWith(
       fetch(req).then(res => {
+        // un error del servidor no pisa la copia buena: se sirve esta
+        if (!res.ok) return caches.match(req, {ignoreSearch:true}).then(r => r || res);
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));
         return res;
@@ -45,8 +47,10 @@ self.addEventListener('fetch', e => {
     // caché primero; si no está, se descarga y se guarda
     e.respondWith(
       caches.match(req).then(hit => hit || fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
+        if (res.ok || res.type === 'opaque'){   // las fuentes de otro origen llegan opacas
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy));
+        }
         return res;
       }))
     );

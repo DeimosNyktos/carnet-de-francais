@@ -1068,6 +1068,7 @@ function updateHud(){
   $('streakWrap').title = t('daystreak');
   if (state.level === null) return;
   $('levelBadge').textContent = LEVELS[state.level];
+  $('levelBadge').setAttribute('aria-label', `${t('level')} ${LEVELS[state.level]}`);
   const pr = progress();
   $('progLabel').textContent = `${t('level')} ${LEVELS[state.level]} · ${t('lvl' + state.level)}`;
   $('progCount').textContent = `${pr.m} / ${pr.n} ${t('mastered')}`;
@@ -1093,6 +1094,7 @@ function feedback(ok){
 }
 const nextBtn = $('nextBtn');
 function renderCard(){
+  if ($('screenStudy').hidden) return;   // temporizador o ventana que llega tras cambiar de pantalla
   const body = $('cardBody');
   body.replaceChildren();
   nextBtn.classList.remove('show');
@@ -1438,12 +1440,14 @@ function toCSV(rows){
 }
 function parseCSV(text){
   const rows = []; let row = [], cur = '', q = false;
+  const head = text.split(/[\r\n]/)[0].replace(/"[^"]*"/g, '');
+  const sep = head.split(';').length > head.split(',').length ? ';' : ',';
   const endRow = () => { row.push(cur); cur = ''; if (row.some(x => x.trim() !== '')) rows.push(row); row = []; };
   for (let i = 0; i < text.length; i++){
     const ch = text[i];
     if (q){ if (ch === '"'){ if (text[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; }
     else if (ch === '"') q = true;
-    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === sep) { row.push(cur); cur = ''; }
     else if (ch === '\n' || ch === '\r'){ if (ch === '\r' && text[i + 1] === '\n') i++; endRow(); }
     else cur += ch;
   }
@@ -1456,9 +1460,11 @@ function upsertCustom({lang, lvl, cat, fr, tx, note, ex, extr}){
   if (BASE.some(c => c.fr.toLowerCase() === fr.toLowerCase())) return 'exists';
   let c = state.custom.find(x => x.fr.toLowerCase() === fr.toLowerCase());
   if (!c){
-    c = {lvl, cat, fr, t:{}, n:null, ex:null};
+    c = {lvl:0, cat:'vocab', fr, t:{}, n:null, ex:null};
     state.custom.push(c);
   }
+  if (lvl != null) c.lvl = lvl;
+  if (cat) c.cat = cat;
   c.t[lang] = tx;
   if (note && note.trim()){ c.n = c.n || {}; c.n[lang] = note.trim(); }
   if (ex && ex.trim()){ c.ex = c.ex || {f:ex.trim(), t:{}}; c.ex.f = ex.trim(); if (extr && extr.trim()) c.ex.t[lang] = extr.trim(); }
@@ -1520,8 +1526,8 @@ function renderCards(){
     parseCSV(ta.value).forEach((r, idx) => {
       if (idx === 0 && /^(lang|idioma|llengua)/i.test(r[0].trim())) return;
       const lang = STR.options[(r[0] || '').trim().toLowerCase()] ? r[0].trim().toLowerCase() : state.lang;
-      let lvl = LEVELS.indexOf((r[1] || '').trim().toUpperCase()); if (lvl < 0) lvl = Math.min(5, Math.max(0, parseInt(r[1], 10) || 0));
-      const cat = CATS.includes((r[2] || '').trim()) ? r[2].trim() : 'vocab';
+      let lvl = LEVELS.indexOf((r[1] || '').trim().toUpperCase()); if (lvl < 0) lvl = isNaN(parseInt(r[1], 10)) ? null : Math.min(5, Math.max(0, parseInt(r[1], 10)));
+      const cat = CATS.includes((r[2] || '').trim()) ? r[2].trim() : null;
       if (upsertCustom({lang, lvl, cat, fr:r[3] || '', tx:r[4] || '', note:r[5], ex:r[6], extr:r[7]}) === 'ok') n++;
     });
     if (n){ rebuildDeck(); save(); renderCards(); const m = $('cardsBody').querySelectorAll('.msg')[1]; m.textContent = t('csv_done', {n}); m.className = 'msg ok'; }
@@ -1563,7 +1569,6 @@ function applyLang(){
   document.documentElement.lang = state.lang;
   $('gearBtn').setAttribute('aria-label', t('options')); $('gearBtn').title = t('options');
   $('statsBtn').setAttribute('aria-label', t('stats')); $('statsBtn').title = t('stats');
-  $('levelBadge').setAttribute('aria-label', `${t('level')} ${state.level == null ? '' : LEVELS[state.level]}`);
   updateHud();
 }
 

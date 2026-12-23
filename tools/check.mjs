@@ -87,3 +87,54 @@ assert(isCognate('la classe', 'la clase (grupo, aula)'));
 assert(!isCognate('le chien', 'el perro, el can'));
 assert(/AUDIO = 'carnet-audio'/.test(readFileSync(new URL('sw.js', root), 'utf8')), 'el audio necesita una caché que sobreviva a las versiones');
 console.log('OK revisión');
+
+/* ---------- fallos del QA ---------- */
+const fnSrc = name => new RegExp(`function ${name}\\([\\s\\S]*?\\r?\\n}`).exec(html)[0];
+
+const parseCSV = vm.runInNewContext(fnSrc('parseCSV') + ';parseCSV');
+const csv = s => JSON.stringify(parseCSV(s));
+assert.equal(csv('es;A1;vocab;le loup;el lobo, feroz'), '[["es","A1","vocab","le loup","el lobo, feroz"]]', 'CSV con punto y coma');
+assert.equal(csv('es,A1,vocab,le loup,"el lobo; feroz"'), '[["es","A1","vocab","le loup","el lobo; feroz"]]', 'CSV con comas');
+
+const own = { BASE: [], state: { custom: [] } };
+const upsert = vm.runInNewContext(fnSrc('upsertCustom') + ';upsertCustom', own);
+upsert({ lang: 'es', lvl: 0, cat: 'vocab', fr: 'le loup', tx: 'el lobo' });
+upsert({ lang: 'es', lvl: 3, cat: 'phrase', fr: 'le loup', tx: 'el lobo' });
+assert.equal(`${own.state.custom[0].lvl} ${own.state.custom[0].cat}`, '3 phrase', 'volver a añadir cambia nivel y categoría');
+upsert({ lang: 'ca', fr: 'le loup', tx: 'el llop' });
+assert.equal(`${own.state.custom[0].lvl} ${own.state.custom[0].cat}`, '3 phrase', 'sin nivel ni categoría se conservan');
+
+const nodes = {};
+const $ = id => nodes[id] ||= { style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+vm.runInNewContext(fnSrc('updateHud') + ';updateHud()', { $, t: k => k, state: { level: 4, goal: 20 }, LEVELS: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
+  dayStreak: () => 0, progress: () => ({ m: 0, n: 1 }), today: () => ({ n: 0 }), correct: 0, answered: 0, streak: 0, hardPool: null });
+assert.equal(nodes.levelBadge.attrs['aria-label'], 'level C1', 'la etiqueta del nivel debe seguir al nivel');
+
+assert.doesNotThrow(() => vm.runInNewContext(fnSrc('renderCard') + ';renderCard()',
+  { $: () => ({ hidden: true }) }), 'con la pantalla de estudio oculta no se pinta ni suena nada');
+
+// sw.js: una respuesta de error no se guarda ni sustituye a la copia buena
+async function swFetch(url, mode, res, cached) {
+  const on = {}, puts = [];
+  vm.runInNewContext(readFileSync(new URL('sw.js', root), 'utf8'), {
+    URL, Response, location: { origin: 'https://x.test' },
+    self: { addEventListener: (k, f) => on[k] = f },
+    caches: { open: async () => ({ put: async k => puts.push(k) }), match: async () => cached },
+    fetch: async () => res,
+  });
+  let out;
+  on.fetch({ request: { method: 'GET', url, mode }, respondWith: p => out = p });
+  const got = await out;
+  await new Promise(r => setTimeout(r));
+  return { got, puts: puts.length };
+}
+const bad = { ok: false, status: 503, type: 'basic', clone() { return this; } };
+const good = { ok: true, status: 200, type: 'basic', clone() { return this; } };
+for (const [url, mode] of [['https://x.test/index.html', 'navigate'], ['https://x.test/icon-192.png', 'no-cors']]) {
+  assert.equal((await swFetch(url, mode, bad)).puts, 0, `no se guarda un error: ${url}`);
+  assert.equal((await swFetch(url, mode, good)).puts, 1, `sí se guarda lo correcto: ${url}`);
+}
+assert.equal((await swFetch('https://x.test/index.html', 'navigate', bad, good)).got, good, 'ante un error se sirve la copia');
+const opaque = { ok: false, status: 0, type: 'opaque', clone() { return this; } };
+assert.equal((await swFetch('https://fonts.googleapis.com/css2', 'no-cors', opaque)).puts, 1, 'las fuentes siguen guardándose');
+console.log('OK QA');
