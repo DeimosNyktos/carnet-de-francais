@@ -2,8 +2,9 @@
 
 A free, offline-friendly web app to learn French with **spaced repetition**, **CEFR levels (A1–C2)** and a **choice of learning language: Catalan, Spanish or English**. One HTML file plus pre-generated audio, no frameworks, no build step, no tracking.
 
-<!-- TODO: add 2–3 screenshots in docs/ and link them here, e.g.
-![Study screen](docs/study.png) -->
+| Choose your level | Study |
+|---|---|
+| ![Level selection screen](docs/start.png) | ![Flashcard study screen](docs/study.png) |
 
 **Live demo:** https://deimosnyktos.github.io/carnet-de-francais/
 
@@ -85,6 +86,10 @@ If you change the deck, update `tools/texts.json` and run the script again; it o
 - Decks by topic.
 - Export/import of progress.
 - More tenses (subjunctive) in the conjugation tables.
+
+## How it was built
+
+The idea, design and testing are mine; I developed the code with [Claude Code](https://claude.com/claude-code).
 
 ## License
 
